@@ -81,12 +81,11 @@ jobs:
 
       - name: Prepare build files
         run: |
-          # 解码base64编码的keystore文件
+          # 解码base64密钥到keystore文件
           if [ -n "${{ secrets.KEY_BASE64 }}" ]; then echo "${{ secrets.KEY_BASE64 }}" | base64 -d > app/key.jks; fi
-
           if [ -n "${{ secrets.SIGNING_CONFIG }}" ]; then echo "${{ secrets.SIGNING_CONFIG }}" >> local.properties; fi
-          if [ -n "${{ secrets.GOOGLE_SERVICES_JSON }}" ]; then echo "${{ secrets.GOOGLE_SERVICES_JSON }}" > app/google-services.json; elif [ -s app/google-services.json ]; then echo "GOOGLE_SERVICES_JSON vacio; se conserva el google-services.json de reserva del repo"; else echo "Falta GOOGLE_SERVICES_JSON y no hay google-services.json de reserva" >          echo "${{ secrets.SIGNING_CONFIG }}" > local.properties2; exit 1; fi
           # 写入Google Services配置
+          if [ -n "${{ secrets.GOOGLE_SERVICES_JSON }}" ]; then echo "${{ secrets.GOOGLE_SERVICES_JSON }}" > app/google-services.json; elif [ -s app/google-services.json ]; then echo "GOOGLE_SERVICES_JSON vacio; se conserva el google-services.json de reserva del repo"; else echo "Falta GOOGLE_SERVICES_JSON y no hay google-services.json de reserva" >&2; exit 1; fi
 
       - name: Gradle Build
         run: |
