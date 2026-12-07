@@ -492,9 +492,9 @@ private data class QQGroup(
 )
 
 private val QQ_GROUPS = listOf(
-    QQGroup("RikkaHub 一群", "4POE46u9e_zoy1TkNfWdCvueR9CKFJdk"),
-    QQGroup("RikkaHub 二群", "Qsm0whzbPsm1UyNpR683ulLyMZ2Pqrw0"),
-    QQGroup("RikkaHub 三群", "Qc9oP-9tXioZeQEvEvI2_owWtBAIx3lS"),
+    QQGroup("Pregúntale a DJ Capuchino Master 一群", "4POE46u9e_zoy1TkNfWdCvueR9CKFJdk"),
+    QQGroup("Pregúntale a DJ Capuchino Master 二群", "Qsm0whzbPsm1UyNpR683ulLyMZ2Pqrw0"),
+    QQGroup("Pregúntale a DJ Capuchino Master 三群", "Qc9oP-9tXioZeQEvEvI2_owWtBAIx3lS"),
     QQGroup("抖音一群", number = "569655479852", icon = HugeIcons.Tiktok),
 )
 

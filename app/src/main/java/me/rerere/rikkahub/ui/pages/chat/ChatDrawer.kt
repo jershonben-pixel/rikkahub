@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.pages.chat
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -19,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -376,6 +381,26 @@ fun ChatDrawerContent(
                 }
             )
 
+    // Botones de DJ Capuchino: abrir la app de música y compartir por WhatsApp
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Button(
+            onClick = { openDjCapuchinoMusic(context) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(text = "DJ Capuchino Music")
+        }
+        Button(
+            onClick = { shareDjCapuchinoMasterByWhatsApp(context) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(text = "Compartir por WhatsApp")
+        }
+    }
             Row(
                 horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically,
@@ -1093,5 +1118,49 @@ private fun AssistantItem(
                 }
             }
         }
+    }
+}
+
+// Paquete de la app DJ Capuchino Music
+private const val DJ_CAPUCHINO_MUSIC_PACKAGE = "com.jershonzablov.djcapuchino"
+private const val DJ_CAPUCHINO_MUSIC_APK_URL =
+    "https://github.com/Jershonben-pixel/Echo-Music/releases/download/v1.4.10.11/DJ-Capuchino-Music-1.4.10.11.apk"
+
+// Texto para compartir la app por WhatsApp. El enlace se cambiara al APK directo cuando se publique la primera release.
+private const val DJ_CAPUCHINO_MASTER_SHARE_TEXT =
+    "¡Pregúntale a DJ Capuchino Master! Descárgala aquí: https://github.com/Jershonben-pixel/rikkahub/releases/latest"
+
+// Abre DJ Capuchino Music si esta instalada; si no, abre la descarga directa del APK.
+private fun openDjCapuchinoMusic(context: Context) {
+    val launchIntent = context.packageManager.getLaunchIntentForPackage(DJ_CAPUCHINO_MUSIC_PACKAGE)
+    if (launchIntent != null) {
+        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(launchIntent)
+    } else {
+        val viewIntent = Intent(Intent.ACTION_VIEW, Uri.parse(DJ_CAPUCHINO_MUSIC_APK_URL)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(viewIntent)
+    }
+}
+
+// Comparte la app por WhatsApp; si no esta instalado, usa el selector de compartir normal.
+private fun shareDjCapuchinoMasterByWhatsApp(context: Context) {
+    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, DJ_CAPUCHINO_MASTER_SHARE_TEXT)
+        setPackage("com.whatsapp")
+    }
+    try {
+        context.startActivity(sendIntent)
+    } catch (e: ActivityNotFoundException) {
+        val chooser = Intent.createChooser(
+            Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, DJ_CAPUCHINO_MASTER_SHARE_TEXT)
+            },
+            null,
+        )
+        context.startActivity(chooser)
     }
 }

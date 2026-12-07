@@ -43,7 +43,10 @@
       <action android:name="android.intent.action.MAIN" />
       <category android:name="android.intent.category.HOME" />
     </intent>
-  </queries>
+      <!-- DJ Capuchino: detectar la app de musica y WhatsApp -->
+    <package android:name="com.jershonzablov.djcapuchino" />
+    <package android:name="com.whatsapp" />
+</queries>
 
   <application
     android:name=".RikkaHubApp"
