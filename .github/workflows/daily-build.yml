@@ -93,7 +93,7 @@ jobs:
       - name: Gradle Build
         run: |
           chmod +x gradlew
-        ls -l app/google-services.json; cat app/google-services.json; ./gradlew assembleGithubRelease --stacktrace
+          ./gradlew assembleGithubRelease --stacktrace
 
       # 把 APK 直接发布为 Prerelease，用户点链接即可下载单个 apk，无需登录、无需解压
       - name: Publish nightly prerelease
