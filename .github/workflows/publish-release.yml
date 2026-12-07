@@ -1,0 +1,39 @@
+name: Publish Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar APK universal de la release nightly
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p dist
+          gh release download nightly --repo "${{ github.repository }}" --pattern "*universal*.apk" --dir dist
+          ls -lh dist
+
+      - name: Renombrar APK
+        run: |
+          APK=$(find dist -name "*universal*.apk" | head -n 1)
+          echo "Origen: $APK"
+          cp "$APK" "Preguntale-a-DJ-Capuchino-Master.apk"
+          ls -lh Preguntale-a-DJ-Capuchino-Master.apk
+
+      - name: Crear release v3.3.4
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v3.3.4 "Preguntale-a-DJ-Capuchino-Master.apk" \
+            --repo "${{ github.repository }}" \
+            --title "Pregúntale a DJ Capuchino Master 3.3.4" \
+            --notes "Pregúntale a DJ Capuchino Master 3.3.4 — app de IA para Android (fork de RikkaHub).
+
+          APK universal para Android. Descarga el archivo Preguntale-a-DJ-Capuchino-Master.apk e instálalo en tu dispositivo.
+
+          Basado en RikkaHub, conservando sus créditos y licencia AGPL-3.0."
