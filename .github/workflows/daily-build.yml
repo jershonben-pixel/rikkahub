@@ -86,14 +86,12 @@ jobs:
 
           if [ -n "${{ secrets.SIGNING_CONFIG }}" ]; then echo "${{ secrets.SIGNING_CONFIG }}" >> local.properties; fi
           if [ -n "${{ secrets.GOOGLE_SERVICES_JSON }}" ]; then echo "${{ secrets.GOOGLE_SERVICES_JSON }}" > app/google-services.json; elif [ -s app/google-services.json ]; then echo "GOOGLE_SERVICES_JSON vacio; se conserva el google-services.json de reserva del repo"; else echo "Falta GOOGLE_SERVICES_JSON y no hay google-services.json de reserva" >          echo "${{ secrets.SIGNING_CONFIG }}" > local.properties2; exit 1; fi
-
           # 写入Google Services配置
-          echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > app/google-services.json
 
       - name: Gradle Build
         run: |
           chmod +x gradlew
-          cat app/google-services.json; echo TAMANO=1185
+          cat app/google-services.json; echo TAMANO=$(wc -c < app/google-services.json); sha256sum app/google-services.json
           ./gradlew assembleGithubRelease --stacktrace
 
       # 把 APK 直接发布为 Prerelease，用户点链接即可下载单个 apk，无需登录、无需解压
