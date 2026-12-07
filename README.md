@@ -1,9 +1,8 @@
 <div align="center">
   <img src="docs/icon.png" alt="App Icon" width="100" />
-  <h1>RikkaHub</h1>
+  <h1>Pregúntale a DJ Capuchino Master</h1>
 
-A native Android LLM chat client that supports switching between different providers for
-conversations 🤖💬
+Pregúntale a DJ Capuchino Master es una app de IA para Android (fork de RikkaHub)
 
 Click to join our Discord server 👉 [【RikkaHub】](https://discord.gg/9weBqxe5c4)
 
