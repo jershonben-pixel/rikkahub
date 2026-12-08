@@ -8,7 +8,7 @@ internal fun Settings.normalized(): Settings =
 
 // 补齐缺失的内置供应商/助手/TTS，内置供应商缺失时补齐一个默认供应商，不改 id 冲突补齐
 internal fun Settings.withBuiltInDefaults(): Settings {
-    var providers = this.providers.ifEmpty { DEFAULT_PROVIDERS.toMutableList() }
+    var providers = this.providers.ifEmpty { DEFAULT_PROVIDERS }.toMutableList()
     DEFAULT_PROVIDERS.forEach { defaultProvider ->
         if (providers.none { it.id == defaultProvider.id }) {
             providers.add(defaultProvider.copyProvider())
@@ -19,7 +19,7 @@ internal fun Settings.withBuiltInDefaults(): Settings {
         val recommendedProvider = RECOMMENDED_PROVIDERS.find { it.id == provider.id }
         when {
             defaultProvider != null -> provider.copyProvider(
-                builtin = defaultProvider.builtin,
+                builtIn = defaultProvider.builtIn,
                 description = defaultProvider.description,
                 shortDescription = defaultProvider.shortDescription,
             )
