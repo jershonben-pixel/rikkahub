@@ -1,12 +1,14 @@
 package me.rerere.rikkahub.data.datastore
 
-/** 读盘后和每次修改后都要过一遍，保证内存里的设置始终是规整的。 */
+import me.rerere.rikkahub.data.model.Avatar
+
+/** 读盘后和每次修改后都要过一遍，保证内存里的设置始终合法 */
 internal fun Settings.normalized(): Settings =
     withBuiltInDefaults().withoutInvalidReferences().withValuesInRange()
 
-// 补齐缺失的内置提供商/助手/TTS，内置提供商和推荐提供商的描述信息始终以代码里的为准
+// 补齐缺失的内置供应商/助手/TTS，内置供应商缺失时补齐一个默认供应商，不改 id 冲突补齐
 internal fun Settings.withBuiltInDefaults(): Settings {
-    var providers = this.providers.ifEmpty { DEFAULT_PROVIDERS }.toMutableList()
+    var providers = this.providers.ifEmpty { DEFAULT_PROVIDERS.toMutableList() }
     DEFAULT_PROVIDERS.forEach { defaultProvider ->
         if (providers.none { it.id == defaultProvider.id }) {
             providers.add(defaultProvider.copyProvider())
@@ -17,22 +19,42 @@ internal fun Settings.withBuiltInDefaults(): Settings {
         val recommendedProvider = RECOMMENDED_PROVIDERS.find { it.id == provider.id }
         when {
             defaultProvider != null -> provider.copyProvider(
-                builtIn = defaultProvider.builtIn,
+                builtin = defaultProvider.builtin,
                 description = defaultProvider.description,
                 shortDescription = defaultProvider.shortDescription,
             )
-
-            // 描述不落盘，从推荐列表添加的提供商读盘后按 id 补回
+            // 描述不常变，顺便同步推荐供应商的描述和简介
             recommendedProvider != null -> provider.copyProvider(
                 description = recommendedProvider.description,
                 shortDescription = recommendedProvider.shortDescription,
             )
-
             else -> provider
         }
     }.toMutableList()
-    // 内置助手可以删除，只在一个都不剩时补回，不按 id 逐个补齐
-    val assistants = this.assistants.ifEmpty { DEFAULT_ASSISTANTS }
+    providers = providers.map { provider ->
+        provider.copyProvider(
+            models = provider.models.map { model ->
+                if (model.displayName == "Gemini-flash" || model.displayName == "Gemini Flash") {
+                    model.copy(displayName = "DJ Capuchino te responde")
+                } else {
+                    model
+                }
+            }
+        )
+    }.toMutableList()
+    // 内置助手可以删除，只在完全不存在时补齐，不按 id 逐个补齐
+    var assistants = this.assistants.ifEmpty { DEFAULT_ASSISTANTS.toMutableList() }
+    assistants = assistants.map { assistant ->
+        if (assistant.id == DEFAULT_ASSISTANT_ID) {
+            assistant.copy(
+                name = "DJ Capuchino Master",
+                avatar = Avatar.Image("android.resource://com.jershonzablov.djcapuchinomaster/mipmap/ic_launcher_foreground"),
+                useAssistantAvatar = true,
+            )
+        } else {
+            assistant
+        }
+    }.toMutableList()
     val ttsProviders = this.ttsProviders.ifEmpty { DEFAULT_TTS_PROVIDERS }.toMutableList()
     DEFAULT_TTS_PROVIDERS.forEach { defaultTTSProvider ->
         if (ttsProviders.none { provider -> provider.id == defaultTTSProvider.id }) {
@@ -56,7 +78,7 @@ internal fun Settings.withoutInvalidReferences(): Settings {
     val validModelIds by lazy { settings.providers.flatMap { it.models }.mapTo(HashSet()) { it.id } }
     val asrProviders = settings.asrProviders.distinctBy { it.id }
     return settings.copy(
-        // 选中的助手被删除后改选第一个，避免直接读 assistantId 的地方拿到失效的 ID
+        // 选中的助手被删除后改选第一个，避免悬空 selectedAssistantId 指向不存在的 ID
         assistantId = settings.assistantId
             .takeIf { id -> settings.assistants.any { it.id == id } }
             ?: settings.assistants.firstOrNull()?.id
@@ -96,7 +118,7 @@ internal fun Settings.withoutInvalidReferences(): Settings {
     )
 }
 
-// 把取值收回合法范围，比如删掉搜索服务后选中的下标可能越界
+// 把数值收敛到合法范围，比如删除搜索服务后选中的下标可能越界
 private fun Settings.withValuesInRange(): Settings = copy(
     searchServiceSelected = searchServiceSelected.coerceIn(0, (searchServices.size - 1).coerceAtLeast(0)),
     defaultTTSPlaybackSpeed = defaultTTSPlaybackSpeed.coerceIn(0.5f, 2.0f),
