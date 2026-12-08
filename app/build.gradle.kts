@@ -25,9 +25,9 @@ android {
     defaultConfig {
         applicationId = "com.jershonzablov.djcapuchinomaster"
         minSdk = 26
-        targetSdk = 37
-        versionCode = 201
-        versionName = "3.3.4"
+        targetSdk = 32
+        versionCode = 202
+        versionName = "3.3.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
