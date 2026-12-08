@@ -25,14 +25,14 @@ jobs:
           cp "$APK" "Preguntale-a-DJ-Capuchino-Master.apk"
           ls -lh Preguntale-a-DJ-Capuchino-Master.apk
 
-      - name: Crear release v3.3.5
+      - name: Crear release v3.3.6
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v3.3.5 "Preguntale-a-DJ-Capuchino-Master.apk" \
+          gh release create v3.3.6 "Preguntale-a-DJ-Capuchino-Master.apk" \
             --repo "${{ github.repository }}" \
-            --title "Pregúntale a DJ Capuchino Master 3.3.5" \
-            --notes "Pregúntale a DJ Capuchino Master 3.3.5 — app de IA para Android (fork de RikkaHub).
+            --title "Pregúntale a DJ Capuchino Master 3.3.6" \
+            --notes "Pregúntale a DJ Capuchino Master 3.3.6 — app de IA para Android (fork de RikkaHub).
 
           APK universal para Android. Descarga el archivo Preguntale-a-DJ-Capuchino-Master.apk e instálalo en tu dispositivo.
 
