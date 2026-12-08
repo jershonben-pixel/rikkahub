@@ -31,7 +31,7 @@ val DEFAULT_PROVIDERS = listOf(
         models = listOf(
             Model(
                 modelId = "gemini-3.5-flash-lite",
-                displayName = "Gemini-flash",
+                displayName = "DJ Capuchino te responde",
                 id = DEFAULT_AUTO_MODEL_ID
                 ),
             )
